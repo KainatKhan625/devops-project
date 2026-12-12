@@ -19,7 +19,7 @@ app.get('/', async (req, res) => {
     const visits = await redis.incr('visits');
     const result = await pool.query('SELECT NOW() AS time');
     res.send(`
-      <h1>DevOps Project - Jenkins CI/CD</h1>
+      <h1>DevOps Project - Jenkins CI/CD (Kainat Khan)</h1>
       <p>Page visits (Redis): ${visits}</p>
       <p>Database time (PostgreSQL): ${result.rows[0].time}</p>
       <p>Served via Nginx -> Node.js container</p>
