@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Task Manager</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; background: #f0f2f5; }
+  header { background: #1f3864; color: #fff; padding: 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 24px; }
+  header p { margin: 6px 0 0; font-size: 13px; opacity: .85; }
+  .box { max-width: 600px; margin: 24px auto; background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+  button { background: #1f3864; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; cursor: pointer; }
+  ul { list-style: none; padding: 0; margin: 16px 0 0; }
+  li { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
+  li.done span { text-decoration: line-through; color: #999; }
+  li span { cursor: pointer; flex: 1; }
+  .del { background: #c0392b; padding: 6px 10px; font-size: 12px; }
+  .stats { display: flex; justify-content: space-between; font-size: 13px; color: #555; margin-top: 14px; }
+  .stack { text-align: center; font-size: 12px; color: #777; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DevOps Task Manager</h1>
+  <p>Built by Kainat Khan | Deployed automatically with Jenkins CI/CD</p>
+</header>
+<div class="box">
+  <form id="form">
+    <input id="title" placeholder="Add a new task..." autocomplete="off">
+    <button type="submit">Add</button>
+  </form>
+  <ul id="list"></ul>
+  <div class="stats">
+    <span id="count"></span>
+    <span id="visits"></span>
+  </div>
+</div>
+<div class="stack">Nginx &rarr; Node.js &rarr; PostgreSQL + Redis (4 Docker containers)</div>
+<script>
+async function load() {
+  const r = await fetch('/api/tasks');
+  const data = await r.json();
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  data.tasks.forEach(t => {
+    const li = document.createElement('li');
+    if (t.done) li.className = 'done';
+    const span = document.createElement('span');
+    span.textContent = t.title;
+    span.onclick = async () => { await fetch('/api/tasks/' + t.id, { method: 'PUT' }); load(); };
+    const del = document.createElement('button');
+    del.textContent = 'Delete';
+    del.className = 'del';
+    del.onclick = async () => { await fetch('/api/tasks/' + t.id, { method: 'DELETE' }); load(); };
+    li.append(span, del);
+    list.appendChild(li);
+  });
+  const done = data.tasks.filter(t => t.done).length;
+  document.getElementById('count').textContent = done + ' of ' + data.tasks.length + ' tasks completed';
+  document.getElementById('visits').textContent = 'Page visits (Redis): ' + data.visits;
+}
+document.getElementById('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const input = document.getElementById('title');
+  if (!input.value.trim()) return;
+  await fetch('/api/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: input.value }) });
+  input.value = '';
+  load();
+};
+load();
+</script>
+</body>
+</html>

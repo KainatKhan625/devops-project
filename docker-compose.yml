@@ -22,3 +22,8 @@ services:
     environment:
       POSTGRES_PASSWORD: secret
       POSTGRES_DB: devopsdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
